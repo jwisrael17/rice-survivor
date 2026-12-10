@@ -17,6 +17,8 @@
       "data/**",
       "functions/**",
       "CONTESTANTS.md",
+      "package.json",
+      "tests/**",
       "**/.*",
       "**/node_modules/**"
     ],

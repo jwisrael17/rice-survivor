@@ -1,6 +1,5 @@
 import {
   adjustMemberScore,
-  defaultScoringRules,
   getLeague,
   observeUser,
   setMemberScore,
@@ -9,6 +8,7 @@ import {
   updateLeagueStatus,
   updateScoringRules,
 } from "./firebase-data.js";
+import { readScoringForm, resolveScoringRules, scoringInputsHtml } from "./scoring.js";
 
 const code = new URLSearchParams(location.search).get("code")?.toUpperCase() || "";
 const loginCard = document.querySelector("#login-card");
@@ -29,11 +29,9 @@ function renderMembers(members) {
 }
 
 function renderScoringRules(rules) {
+  // Only fill the form once so a live update never overwrites unsaved edits.
   if (scoringFormInitialized) return;
-  const values = { ...defaultScoringRules, ...rules };
-  Object.entries(values).forEach(([key, value]) => {
-    if (scoringForm.elements[key]) scoringForm.elements[key].value = value;
-  });
+  document.querySelector("#admin-scoring-inputs").innerHTML = scoringInputsHtml(resolveScoringRules(rules), "admin-score");
   scoringFormInitialized = true;
 }
 
@@ -79,7 +77,7 @@ scoringForm.addEventListener("submit", async (event) => {
   const scoringMessage = document.querySelector("#scoring-message");
   submit.disabled = true;
   try {
-    await updateScoringRules(code, Object.fromEntries([...new FormData(event.target).entries()].map(([key, value]) => [key, Number(value)])));
+    await updateScoringRules(code, readScoringForm(event.target));
     scoringMessage.textContent = "Point values saved.";
   } catch (error) { scoringMessage.textContent = error.message; }
   finally { submit.disabled = false; }

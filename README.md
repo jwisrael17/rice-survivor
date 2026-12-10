@@ -14,6 +14,18 @@ Visit `http://localhost:4173`. Google authentication should be tested in a norma
 
 The 18 castaway records are in `contestants.js`. Portraits should be placed in `assets/contestants`. See `CONTESTANTS.md` for the exact format and an example.
 
+## Scoring
+
+All point categories live in `scoring.js` (`SCORING_RULES`). The homepage table, the create-league form, the commissioner form, the league page, and the site admin page are all generated from that list, so change a category there and nowhere else. If you add or rename one, update the matching key list in `firestore.rules` too; `npm test` fails if the two disagree. Leagues saved with older key names are still read correctly.
+
+## Tests
+
+```bash
+npm test
+```
+
+This checks the scoring logic, checks that every browser script parses (a single syntax error stops a whole page from loading), and checks that `firestore.rules` matches `scoring.js`. No install is needed; it uses Node's built-in test runner.
+
 ## Administration
 
 - `/admin.html?code=ABC123` is a league-specific commissioner dashboard. The league's creator can update scoring rules, season status, and team totals.

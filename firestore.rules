@@ -16,11 +16,40 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/adminSessions/$(request.auth.uid)).data.expiresAt > request.time;
     }
 
+    // Must match SCORING_RULES in scoring.js.
+    function validPoints(rules, key) {
+      return rules[key] is int && rules[key] >= 0 && rules[key] <= 100;
+    }
+
+    function validScoringRules(rules) {
+      return rules is map
+        && rules.keys().hasOnly(["correctBoot", "individualImmunity", "tribalImmunity", "firemaking", "journey", "idolFound", "idolPlayed", "idolSuccess", "surviveVote", "correctVote", "makeMerge", "soleSurvivor"])
+        && rules.keys().hasAll(["correctBoot", "individualImmunity", "tribalImmunity", "firemaking", "journey", "idolFound", "idolPlayed", "idolSuccess", "surviveVote", "correctVote", "makeMerge", "soleSurvivor"])
+        && validPoints(rules, "correctBoot")
+        && validPoints(rules, "individualImmunity")
+        && validPoints(rules, "tribalImmunity")
+        && validPoints(rules, "firemaking")
+        && validPoints(rules, "journey")
+        && validPoints(rules, "idolFound")
+        && validPoints(rules, "idolPlayed")
+        && validPoints(rules, "idolSuccess")
+        && validPoints(rules, "surviveVote")
+        && validPoints(rules, "correctVote")
+        && validPoints(rules, "makeMerge")
+        && validPoints(rules, "soleSurvivor");
+    }
+
     match /leagues/{leagueCode} {
       allow read: if true;
       allow create: if signedIn()
-        && request.resource.data.commissionerUid == request.auth.uid;
-      allow update, delete: if commissioner(leagueCode) || siteAdmin();
+        && request.resource.data.commissionerUid == request.auth.uid
+        && validScoringRules(request.resource.data.scoringRules);
+      // Leagues saved before scoring.js may still hold older key names, so
+      // the rules are only checked when an update actually changes them.
+      allow update: if (commissioner(leagueCode) || siteAdmin())
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["scoringRules"])
+          || validScoringRules(request.resource.data.scoringRules));
+      allow delete: if commissioner(leagueCode) || siteAdmin();
 
       match /members/{memberId} {
         allow read: if true;

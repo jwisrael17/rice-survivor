@@ -23,29 +23,13 @@ import {
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-functions.js";
+import { defaultScoringRules, normalizeScoringRules } from "./scoring.js";
+
+export { defaultScoringRules };
 
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: "select_account" });
 setPersistence(auth, browserLocalPersistence).catch(() => {});
-
-export const defaultScoringRules = {
-  correctBoot: 3,
-  individualImmunity: 4,
-  advantageFound: 2,
-  surviveTribal: 1,
-  makeMerge: 5,
-  soleSurvivor: 15,
-};
-
-function normalizeScoringRules(values = {}) {
-  return Object.fromEntries(Object.entries(defaultScoringRules).map(([key, fallback]) => {
-    const value = Number(values[key] ?? fallback);
-    if (!Number.isInteger(value) || value < 0 || value > 100) {
-      throw new Error("Point values must be whole numbers from 0 to 100.");
-    }
-    return [key, value];
-  }));
-}
 
 export const observeUser = (callback) => onAuthStateChanged(auth, callback);
 export const currentUser = () => auth.currentUser;

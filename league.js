@@ -1,4 +1,5 @@
-import { currentUser, defaultScoringRules, joinLeague, observeUser, signInWithGoogle, signOut, subscribeLeague, subscribeTribalResults } from "./firebase-data.js";
+import { currentUser, joinLeague, observeUser, signInWithGoogle, signOut, subscribeLeague, subscribeTribalResults } from "./firebase-data.js";
+import { scoringRowsHtml } from "./scoring.js";
 
 const code = new URLSearchParams(location.search).get("code")?.toUpperCase();
 const title = document.querySelector("#league-title");
@@ -10,20 +11,6 @@ const authButton = document.querySelector("#auth-button");
 const adminLink = document.querySelector("#admin-link");
 let leagueData = null;
 const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
-const scoringLabels = {
-  correctBoot: "Correct weekly boot",
-  indivImmunity: "Individual immunity",
-  tribeImmunity: "Tribal immunity",
-  firemakingWin: "Win firemaking
-  journeyTrip: "Go on journey",
-  idolAdvantage: "Gain an idol or advantage",
-  idolAdvantagePlay: "Play an idol or advantage",
-  idolAdvantageSuccess: "Successfully play idol or advantage",
-  surviveRound: "Survive a round of voting",
-  correctVote: "Vote correctly for boot"
-  makeMerge: "Make the merge",
-  soleSurvivor: "Pick the Sole Survivor",
-};
 
 function renderLeague(league) {
   leagueData = league;
@@ -33,8 +20,7 @@ function renderLeague(league) {
   content.hidden = false;
   const ranked = [...league.members].sort((a, b) => b.points - a.points);
   board.innerHTML = ranked.length ? ranked.map((member, index) => `<div class="leader-row"><b>${String(index + 1).padStart(2, "0")}</b><span><strong>${escapeHtml(member.teamName)}</strong><small>${escapeHtml(member.playerName)}</small></span><em>${member.points} PTS</em></div>`).join("") : `<div class="empty-board">No teams yet. Be the first to join.</div>`;
-  const scoringRules = { ...defaultScoringRules, ...league.scoringRules };
-  document.querySelector("#league-scoring-rules").innerHTML = Object.entries(scoringLabels).map(([key, label]) => `<div><span>${label}</span><strong>+${scoringRules[key]}</strong></div>`).join("");
+  document.querySelector("#league-scoring-rules").innerHTML = scoringRowsHtml(league.scoringRules);
   const user = currentUser();
   adminLink.hidden = !user || league.commissionerUid !== user.uid;
   adminLink.href = `/admin.html?code=${code}`;

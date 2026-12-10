@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20260918-3">
+  <link rel="stylesheet" href="styles.css?v=20261210-1">
 </head>
 <body class="dashboard-body admin-body">
   <header class="dash-nav"><a class="site-logo" href="/" aria-label="Rice Survivor home"><img src="assets/rice-survivor-logo.png" alt="Rice University Survivor"></a><a class="dash-link" id="back-link" href="/">← Back to league</a></header>
@@ -28,12 +28,7 @@
       <section class="commissioner-section">
         <div class="commissioner-section-heading"><div><p class="section-number">SCORING SETTINGS</p><h2>Point values</h2></div><p>Set how many points each event is worth.</p></div>
         <form id="scoring-rules-form" class="scoring-fields admin-scoring-fields">
-          <label>Correct weekly boot<input name="correctBoot" type="number" min="0" max="100" required></label>
-          <label>Individual immunity<input name="individualImmunity" type="number" min="0" max="100" required></label>
-          <label>Hidden advantage found<input name="advantageFound" type="number" min="0" max="100" required></label>
-          <label>Survive tribal council<input name="surviveTribal" type="number" min="0" max="100" required></label>
-          <label>Make the merge<input name="makeMerge" type="number" min="0" max="100" required></label>
-          <label>Pick the Sole Survivor<input name="soleSurvivor" type="number" min="0" max="100" required></label>
+          <div class="scoring-inputs" id="admin-scoring-inputs"></div>
           <button class="button" type="submit">Save point values <span>↗</span></button>
           <p id="scoring-message" role="status"></p>
         </form>
@@ -44,6 +39,6 @@
       </section>
     </section>
   </main>
-  <script type="module" src="admin.js?v=20260918-3"></script>
+  <script type="module" src="admin.js?v=20261210-1"></script>
 </body>
 </html>
