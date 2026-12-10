@@ -1,4 +1,5 @@
-import { contestants } from "./contestants.js?v=20260918-3";
+import { contestants } from "./contestants.js?v=20261210-1";
+import { scoringSummaryText } from "./scoring.js";
 import {
   deleteTribalResult,
   hasActiveAdminSession,
@@ -45,9 +46,8 @@ function renderResults(items) {
 function renderLeagues(leagues) {
   document.querySelector("#league-count").textContent = `${leagues.length} league${leagues.length === 1 ? "" : "s"}`;
   document.querySelector("#all-leagues").innerHTML = leagues.length ? leagues.map((league) => {
-    const rules = league.scoringRules || {};
     const members = [...league.members].sort((a, b) => (b.points || 0) - (a.points || 0));
-    return `<details class="league-admin-card"><summary><span><strong>${escapeHtml(league.name)}</strong><small>${escapeHtml(league.code)} · ${escapeHtml(league.status)}</small></span><b>${members.length} team${members.length === 1 ? "" : "s"}</b></summary><div class="league-admin-details"><p><strong>Commissioner:</strong> ${escapeHtml(league.commissionerName)}</p><p><strong>Created:</strong> ${readableDate(league.createdAt)}</p><p><strong>Scoring:</strong> Boot ${rules.correctBoot ?? 3}, IndivImmunity ${rules.indivImmunity ?? 3}, TribeImmunity ${rules.tribeImmunity ?? 2}, Firemaking ${rules.firemakingWin ?? 3}, Journey ${rules.journeyTrip ?? 2}, IdolAdvantage ${rules.idolAdvantage ?? 2}, IdolAdvantagePlay ${rules.idolAdvantagePlay ?? 1}, IdolAdvantageSuccess ${rules.idolAdvantageSuccess ?? 2}, Survive ${rules.surviveRound ?? 1}, VoteCorrectly ${rules.correctVote ?? 1}, Merge ${rules.makeMerge ?? 3}, Winner ${rules.soleSurvivor ?? 12}</p><div class="league-member-list">${members.length ? members.map((member) => `<div><span><strong>${escapeHtml(member.teamName)}</strong><small>${escapeHtml(member.playerName)}</small></span><b>${Number(member.points) || 0} pts</b></div>`).join("") : "No teams have joined."}</div><a href="/league.html?code=${encodeURIComponent(league.code)}">Open league →</a></div></details>`;
+    return `<details class="league-admin-card"><summary><span><strong>${escapeHtml(league.name)}</strong><small>${escapeHtml(league.code)} · ${escapeHtml(league.status)}</small></span><b>${members.length} team${members.length === 1 ? "" : "s"}</b></summary><div class="league-admin-details"><p><strong>Commissioner:</strong> ${escapeHtml(league.commissionerName)}</p><p><strong>Created:</strong> ${readableDate(league.createdAt)}</p><p><strong>Scoring:</strong> ${escapeHtml(scoringSummaryText(league.scoringRules))}</p><div class="league-member-list">${members.length ? members.map((member) => `<div><span><strong>${escapeHtml(member.teamName)}</strong><small>${escapeHtml(member.playerName)}</small></span><b>${Number(member.points) || 0} pts</b></div>`).join("") : "No teams have joined."}</div><a href="/league.html?code=${encodeURIComponent(league.code)}">Open league →</a></div></details>`;
   }).join("") : '<p class="empty-light">No leagues have been created.</p>';
 }
 

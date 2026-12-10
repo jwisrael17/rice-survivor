@@ -6,7 +6,8 @@ import {
   signInWithGoogle,
   signOut,
 } from "./firebase-data.js";
-import { contestants as players } from "./contestants.js?v=20260918-3";
+import { contestants as players } from "./contestants.js?v=20261210-1";
+import { readScoringForm, scoringInputsHtml, scoringRowsHtml } from "./scoring.js";
 
 const grid = document.querySelector("#cast-grid");
 const playerModal = document.querySelector("#player-modal");
@@ -47,6 +48,8 @@ function updateAuthUi(user) {
 }
 
 renderCast();
+document.querySelector("#default-scoring-list").innerHTML = scoringRowsHtml();
+document.querySelector("#create-scoring-inputs").innerHTML = scoringInputsHtml(undefined, "create-score");
 observeUser(updateAuthUi);
 
 grid.addEventListener("click", (event) => {
@@ -80,10 +83,7 @@ document.querySelector("#join-form").addEventListener("submit", async (event) =>
   const submit = event.target.querySelector("button[type='submit']");
   submit.disabled = true; submit.textContent = signedInUser ? "Creating…" : "Opening Google…";
   try {
-    const formData = new FormData(event.target);
-    const scoringRules = Object.fromEntries(
-      [...formData.entries()].filter(([key]) => key !== "leagueName").map(([key, value]) => [key, Number(value)])
-    );
+    const scoringRules = readScoringForm(event.target);
     const result = await createLeague(document.querySelector("#league-name").value, scoringRules);
     window.location.href = `/league.html?code=${result.code}`;
   } catch (error) {
