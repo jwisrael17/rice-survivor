@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { deleteField, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { deleteDoc, deleteField, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 
 const rules = readFileSync(new URL("../../firestore.rules", import.meta.url), "utf8");
 const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080").split(":");
@@ -81,6 +81,10 @@ describe("roster and winner pick", () => {
   test("a player cannot edit someone else's team or their own points", async () => {
     await assertFails(updateDoc(doc(as("ben"), "leagues/ABCDEF/members/amy"), { roster: [7] }));
     await assertFails(updateDoc(amyRef(as("amy")), { points: 100 }));
+  });
+  test("a player can't delete their own team (leave + rejoin would wipe a penalty)", async () => {
+    await assertFails(deleteDoc(amyRef(as("amy"))));
+    await assertSucceeds(deleteDoc(amyRef(as("boss"))));
   });
   test("the commissioner can still adjust points", async () => {
     await assertSucceeds(updateDoc(amyRef(as("boss")), { points: 5 }));

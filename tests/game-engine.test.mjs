@@ -161,3 +161,16 @@ test("validatePrediction only accepts the open tribal and a castaway still in th
   assert.throws(() => validatePrediction(3, 17, opts), /already left/);
   assert.throws(() => validatePrediction(3, "", opts), /Choose/);
 });
+
+test("a firemaking win doesn't count for someone already out (bad data)", () => {
+  const results = [{ tribalNumber: 3, votedOutId: 8 }, { tribalNumber: 4, votedOutId: 2, firemakingWinnerId: 8 }];
+  assert.equal(scoreMember({ roster: [8] }, results, rules).autoPoints, 0);
+});
+
+test("a team can keep (or drop) a saved castaway who has left, but can't add one", () => {
+  const opts = { rosterSize: 3, castawayIds: ids, eliminatedIds: [2, 7], previous: { roster: [1, 2], winnerPick: 7 } };
+  assert.deepEqual(validatePicks({ roster: [1, 2], winnerPick: 7 }, opts), { roster: [1, 2], winnerPick: 7 });
+  assert.deepEqual(validatePicks({ roster: [1], winnerPick: 3 }, opts).roster, [1]);
+  assert.throws(() => validatePicks({ roster: [1, 2, 7] }, opts), /can't add someone/);
+  assert.throws(() => validatePicks({ roster: [1], winnerPick: 2 }, opts), /already left/);
+});

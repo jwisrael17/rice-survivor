@@ -10,7 +10,7 @@ import {
   subscribeSeason,
   subscribeTribalResults,
 } from "./firebase-data.js";
-import { contestants } from "./contestants.js?v=20261210-2";
+import { contestants } from "./contestants.js?v=20261210-3";
 import {
   DEFAULT_ROSTER_SIZE,
   clampRosterSize,
@@ -96,7 +96,9 @@ function renderStandings() {
 
 function renderResults() {
   const container = $("#league-tribal-results");
-  const results = state.results.map(normalizeTribalResult).sort((a, b) => b.tribalNumber - a.tribalNumber);
+  const results = state.results.map(normalizeTribalResult)
+    .filter((result) => Number.isInteger(result.tribalNumber) && result.tribalNumber > 0)
+    .sort((a, b) => b.tribalNumber - a.tribalNumber);
   container.innerHTML = results.length ? results.map((result) => {
     const bits = [];
     if (result.individualImmunityIds.length) bits.push(`${result.individualImmunityIds.map(nameOf).map(escapeHtml).join(", ")} won immunity`);
@@ -121,7 +123,9 @@ function updateRosterCount() {
   $("#roster-count").textContent = `${checked} / ${size}`;
   const locked = state.season.rostersLocked;
   picksForm.querySelectorAll("input[name=roster]").forEach((input) => {
-    input.disabled = locked || input.dataset.out === "true" || (!input.checked && checked >= size);
+    const out = input.dataset.out === "true";
+    // Someone who has left can be dropped from your roster, but not added.
+    input.disabled = locked || (out && !input.checked) || (!input.checked && checked >= size);
   });
 }
 
@@ -131,6 +135,7 @@ function renderPicks(member) {
   const key = JSON.stringify([member.id, locked, rosterSize(), [...out], member.roster, member.winnerPick]);
   if (key === picksRenderKey || (picksDirty && !locked)) return;
   picksRenderKey = key;
+  if (picksDirty && locked) $("#picks-message").textContent = "Rosters just locked, so your unsaved changes weren't kept.";
   picksDirty = false;
   const { roster, winnerPick } = normalizePicks(member, rosterSize());
   const chosen = new Set(roster);
@@ -260,7 +265,7 @@ picksForm.addEventListener("submit", async (event) => {
     const picks = validatePicks({
       roster: [...picksForm.querySelectorAll("input[name=roster]:checked")].map((input) => Number(input.value)),
       winnerPick: $("#winner-select").value,
-    }, { rosterSize: rosterSize(), castawayIds, eliminatedIds: eliminatedIds() });
+    }, { rosterSize: rosterSize(), castawayIds, eliminatedIds: eliminatedIds(), previous: myMember() || {} });
     await saveMyPicks(code, picks);
     picksDirty = false;
     message.textContent = "Saved.";

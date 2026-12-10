@@ -142,7 +142,7 @@ export function scoreMember(member, results, scoringRules, { rosterSize = DEFAUL
       if (rule === "surviveVote") ids = ids.filter((id) => id !== result.votedOutId);
       ids.forEach((id) => award(n, rule, id));
     }
-    if (result.firemakingWinnerId && rosterSet.has(result.firemakingWinnerId)) {
+    if (result.firemakingWinnerId && activeRostered([result.firemakingWinnerId]).length) {
       award(n, "firemaking", result.firemakingWinnerId);
     }
     if (n === mergeTribal) {
@@ -175,7 +175,7 @@ export function computeStandings(members, results, scoringRules, options = {}) {
 }
 
 /** Validate a roster + winner pick before saving. Throws a readable error. */
-export function validatePicks({ roster, winnerPick }, { rosterSize = DEFAULT_ROSTER_SIZE, castawayIds = [], eliminatedIds = [] } = {}) {
+export function validatePicks({ roster, winnerPick }, { rosterSize = DEFAULT_ROSTER_SIZE, castawayIds = [], eliminatedIds = [], previous = {} } = {}) {
   const size = clampRosterSize(rosterSize);
   const known = new Set(castawayIds);
   const out = new Set(eliminatedIds);
@@ -183,10 +183,13 @@ export function validatePicks({ roster, winnerPick }, { rosterSize = DEFAULT_ROS
   if (ids.some((id) => !known.has(id))) throw new Error("Your roster includes someone who isn't in the cast.");
   if (new Set(ids).size !== ids.length) throw new Error("You picked the same castaway twice.");
   if (ids.length > size) throw new Error(`Rosters in this league hold ${size} castaway${size === 1 ? "" : "s"}.`);
-  if (ids.some((id) => out.has(id))) throw new Error("Your roster includes someone who has already left the game.");
+  // Someone already on your saved roster who has since left can stay (you'd
+  // otherwise be unable to save anything); you just can't ADD them.
+  const kept = new Set(normalizePicks(previous, MAX_ROSTER_SIZE).roster);
+  if (ids.some((id) => out.has(id) && !kept.has(id))) throw new Error("You can't add someone who has already left the game.");
   const pick = toId(winnerPick);
   if (pick !== null && !known.has(pick)) throw new Error("Choose your Sole Survivor pick from the cast.");
-  if (pick !== null && out.has(pick)) throw new Error("Your Sole Survivor pick has already left the game.");
+  if (pick !== null && out.has(pick) && pick !== toId(previous.winnerPick)) throw new Error("Your Sole Survivor pick has already left the game.");
   return { roster: ids, winnerPick: pick };
 }
 

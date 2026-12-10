@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261210-2">
+  <link rel="stylesheet" href="styles.css?v=20261210-3">
 </head>
 <body class="dashboard-body admin-body">
   <header class="dash-nav"><a class="site-logo" href="/" aria-label="Rice Survivor home"><img src="assets/rice-survivor-logo.png" alt="Rice University Survivor"></a><a class="dash-link" href="/">← Season home</a></header>
@@ -51,6 +51,7 @@
           <label class="full-field">Notes<textarea name="notes" rows="3" maxlength="500" placeholder="Optional public recap"></textarea></label>
           <button class="button" type="submit">Save tribal result <span>↗</span></button>
           <button class="button button-small button-quiet" type="reset">Clear form</button>
+          <p id="tribal-editing-note" class="full-field editing-note" role="status"></p>
           <p id="tribal-message" role="status"></p>
         </form>
         <div id="tribal-results-admin" class="tribal-results-admin"></div>
@@ -62,6 +63,6 @@
       </section>
     </section>
   </main>
-  <script type="module" src="site-admin.js?v=20261210-2"></script>
+  <script type="module" src="site-admin.js?v=20261210-3"></script>
 </body>
 </html>
