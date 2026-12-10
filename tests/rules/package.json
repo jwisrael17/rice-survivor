@@ -1,0 +1,10 @@
+{
+  "name": "rice-survivor-rules-tests",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.6.0",
+    "firebase-tools": "^14.0.0"
+  }
+}
