@@ -17,3 +17,62 @@
 @media(max-width:760px){.tribal-result-form{grid-template-columns:1fr}.tribal-result-form .full-field{grid-column:auto}.result-admin-card{align-items:flex-start;flex-direction:column}.league-admin-card summary{align-items:flex-start;gap:15px}.footer-admin-link{margin-top:8px}}
 .cast-card .portrait{z-index:-1}.cast-card .portrait-photo{z-index:0}.cast-card .cast-meta{z-index:1}.profile-art{position:relative;overflow:hidden}.profile-art>span{grid-area:1/1}.profile-art .profile-photo{position:absolute;inset:0;z-index:1}
 .scoring-inputs{display:contents}
+/* ---- Picks, predictions and automatic scoring ---- */
+.season-banner{margin:14px 0 0;font-size:12px;color:var(--teal);letter-spacing:.03em}
+.leader-detail{border-bottom:1px solid rgba(255,255,255,.14)}
+.leader-detail>summary{list-style:none;cursor:pointer;border-bottom:0}
+.leader-detail>summary::-webkit-details-marker{display:none}
+.leader-detail>summary:hover strong{color:var(--teal)}
+.leader-detail[open]>summary em::after{content:" ▴"}
+.leader-detail>summary em::after{content:" ▾";font-size:12px;color:rgba(255,255,255,.4)}
+.leader-body{padding:0 5px 22px 75px}
+.roster-line{margin:0 0 8px;font-size:13px;color:rgba(255,255,255,.8)}
+.roster-line small{display:inline-block;min-width:96px;font:500 10px "Oswald";letter-spacing:.14em;color:rgba(255,255,255,.45)}
+.castaway-out{text-decoration:line-through;opacity:.55}
+.score-breakdown{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.1)}
+.score-breakdown li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:12px}
+.score-breakdown b{font:500 11px "Oswald";color:rgba(255,255,255,.4)}
+.score-breakdown em{font-style:normal;color:var(--gold);font-weight:700}
+.muted-line{font-size:12px;color:rgba(255,255,255,.45);margin:10px 0 0}
+.picks-form{display:grid;gap:10px;margin:0 0 30px;padding-top:22px;border-top:1px solid var(--line)}
+.picks-form h3{margin:0;font:600 18px "Oswald";text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline}
+.picks-form h3 small{font:600 13px "Oswald";color:var(--blue)}
+.picks-help{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+.picks-form select{border:1px solid var(--line);padding:13px;background:white;font:inherit}
+.picks-form select:disabled{background:#ecebe6;color:var(--muted)}
+.picks-form label{font-size:9px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;margin-top:8px}
+.picks-form .button{justify-self:start;margin-top:6px}
+.picks-message{margin:0;min-height:18px;font-size:12px;color:var(--blue);font-weight:700}
+.roster-options{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.picks-form .roster-option{display:flex;align-items:center;gap:8px;margin:0;padding:9px 10px;border:1px solid var(--line);background:white;font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;cursor:pointer}
+.roster-option:has(input:checked){border-color:var(--teal);background:rgba(31,199,177,.14)}
+.roster-option:has(input:disabled){cursor:not-allowed;opacity:.55}
+.roster-option.is-out span{text-decoration:line-through}
+.roster-size-form{display:flex;flex-wrap:wrap;align-items:end;gap:14px}
+.roster-size-form label{display:grid;gap:6px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.roster-size-form input{width:110px;border:1px solid var(--line);padding:12px;font:inherit;text-align:center}
+.roster-size-form p{flex-basis:100%;margin:0;color:var(--blue);font-weight:700;font-size:12px;min-height:16px}
+.inline-total{font:inherit!important;color:var(--blue)}
+.season-controls{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.season-control{border:1px solid var(--line);padding:18px;display:grid;gap:10px;align-content:start}
+.season-control strong{font:600 17px "Oswald";text-transform:uppercase}
+.season-control p{margin:0;font-size:13px;color:var(--muted)}
+.season-control label{display:grid;gap:6px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.season-control input{border:1px solid var(--line);padding:11px;font:inherit;width:110px}
+.season-control .button{justify-self:start}
+.button-quiet{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.button-quiet:hover{background:rgba(31,199,177,.18)}
+.result-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.result-group{border:1px solid var(--line);padding:12px 14px;margin:0}
+.result-group legend{padding:0 6px;font:600 13px "Oswald";text-transform:uppercase;letter-spacing:.04em}
+.result-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+.tribal-result-form .result-checks label{display:flex;gap:6px;align-items:center;font-size:12px;text-transform:none;letter-spacing:0;font-weight:500;margin:0}
+.result-checks label.is-out{opacity:.4;text-decoration:line-through}
+.select-remaining{border:1px solid var(--line);background:white;padding:6px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:8px}
+.select-remaining:hover{background:var(--teal)}
+@media (max-width:760px){
+  .dash-grid>.join-panel{order:-1}
+  .leader-body{padding-left:5px}
+  .season-controls,.result-groups{grid-template-columns:1fr}
+  .result-checks{grid-template-columns:1fr 1fr}
+}

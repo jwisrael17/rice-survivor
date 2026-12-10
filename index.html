@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261210-1" />
+  <link rel="stylesheet" href="styles.css?v=20261210-2" />
 </head>
 <body>
   <header class="site-header" id="top">
@@ -131,6 +131,8 @@
       <form id="join-form">
         <label for="league-name">League name</label>
         <input id="league-name" name="leagueName" placeholder="e.g. Lovett Legends" required maxlength="32" />
+        <label for="roster-size">Castaways per team</label>
+        <input id="roster-size" name="rosterSize" type="number" min="1" max="10" step="1" value="4" required />
         <fieldset class="scoring-fields">
           <legend>Choose your point values</legend>
           <p>You can update these later from the commissioner dashboard.</p>
@@ -170,6 +172,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="app.js?v=20261210-1"></script>
+  <script type="module" src="app.js?v=20261210-2"></script>
 </body>
 </html>

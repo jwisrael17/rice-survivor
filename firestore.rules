@@ -39,32 +39,105 @@ service cloud.firestore {
         && validPoints(rules, "soleSurvivor");
     }
 
+    // ---- Season controls (set by the game admin) ----
+    function seasonPath() {
+      return /databases/$(database)/documents/season/current;
+    }
+
+    function rostersOpen() {
+      return !exists(seasonPath()) || get(seasonPath()).data.get("rostersLocked", false) != true;
+    }
+
+    // ---- Team picks ----
+    function changed(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(keys);
+    }
+
+    function leagueRosterSize(leagueCode) {
+      return get(/databases/$(database)/documents/leagues/$(leagueCode)).data.get("rosterSize", 4);
+    }
+
+    function validRoster(roster, leagueCode) {
+      return roster is list
+        && roster.size() <= 10
+        && roster.size() <= leagueRosterSize(leagueCode)
+        && roster.toSet().size() == roster.size();
+    }
+
+    function validWinnerPick(pick) {
+      return pick == null || (pick is int && pick > 0 && pick < 1000);
+    }
+
+    // Only the open tribal's prediction may be added or changed.
+    function validPredictionChange() {
+      let tribal = get(seasonPath()).data.get("openTribal", null);
+      let before = resource.data.get("predictions", {});
+      let after = request.resource.data.get("predictions", {});
+      return tribal is int
+        && after is map
+        && after.diff(before).affectedKeys().hasOnly([string(tribal)])
+        && after[string(tribal)] is int
+        && after[string(tribal)] > 0;
+    }
+
+    function validTeamName(name) {
+      return name is string && name.size() >= 2 && name.size() <= 32;
+    }
+
     match /leagues/{leagueCode} {
       allow read: if true;
       allow create: if signedIn()
         && request.resource.data.commissionerUid == request.auth.uid
-        && validScoringRules(request.resource.data.scoringRules);
+        && validScoringRules(request.resource.data.scoringRules)
+        && request.resource.data.get("rosterSize", 4) is int
+        && request.resource.data.get("rosterSize", 4) >= 1
+        && request.resource.data.get("rosterSize", 4) <= 10;
       // Leagues saved before scoring.js may still hold older key names, so
       // the rules are only checked when an update actually changes them.
       allow update: if (commissioner(leagueCode) || siteAdmin())
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["scoringRules"])
-          || validScoringRules(request.resource.data.scoringRules));
+        && (!changed(["scoringRules"]) || validScoringRules(request.resource.data.scoringRules))
+        && (!changed(["rosterSize"])
+          || (request.resource.data.rosterSize is int
+            && request.resource.data.rosterSize >= 1
+            && request.resource.data.rosterSize <= 10));
       allow delete: if commissioner(leagueCode) || siteAdmin();
 
       match /members/{memberId} {
         allow read: if true;
         allow create: if signedIn()
           && memberId == request.auth.uid
+          && request.resource.data.keys().hasOnly(["uid", "playerName", "email", "teamName", "points", "joinedAt"])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.points == 0;
+          && request.resource.data.points == 0
+          && validTeamName(request.resource.data.teamName);
+        // The commissioner can edit anything (score adjustments). A player can
+        // only edit their own team name and picks: roster and Sole Survivor
+        // pick until rosters lock, and the boot prediction for the open tribal.
         allow update: if commissioner(leagueCode) || siteAdmin()
           || (signedIn()
             && memberId == request.auth.uid
-            && request.resource.data.uid == resource.data.uid
-            && request.resource.data.points == resource.data.points);
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["teamName", "roster", "winnerPick", "predictions", "updatedAt"])
+            && (!changed(["teamName"]) || validTeamName(request.resource.data.teamName))
+            && (!changed(["roster", "winnerPick"])
+              || (rostersOpen()
+                && validRoster(request.resource.data.get("roster", []), leagueCode)
+                && validWinnerPick(request.resource.data.get("winnerPick", null))))
+            && (!changed(["predictions"]) || (exists(seasonPath()) && validPredictionChange())));
         allow delete: if commissioner(leagueCode) || siteAdmin()
           || (signedIn() && memberId == request.auth.uid);
       }
+    }
+
+    match /season/{docId} {
+      allow read: if true;
+      allow write: if siteAdmin()
+        && docId == "current"
+        && request.resource.data.get("rostersLocked", false) is bool
+        && (request.resource.data.get("openTribal", null) == null
+          || (request.resource.data.openTribal is int
+            && request.resource.data.openTribal >= 1
+            && request.resource.data.openTribal <= 99));
     }
 
     match /users/{userId}/leagues/{leagueCode} {

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261210-1">
+  <link rel="stylesheet" href="styles.css?v=20261210-2">
 </head>
 <body class="dashboard-body admin-body">
   <header class="dash-nav"><a class="site-logo" href="/" aria-label="Rice Survivor home"><img src="assets/rice-survivor-logo.png" alt="Rice University Survivor"></a><a class="dash-link" id="back-link" href="/">← Back to league</a></header>
@@ -34,11 +34,15 @@
         </form>
       </section>
       <section class="commissioner-section">
-        <div class="commissioner-section-heading"><div><p class="section-number">LEADERBOARD</p><h2>Team totals</h2></div><p>Enter an exact total or use the quick adjustment buttons.</p></div>
+        <div class="commissioner-section-heading"><div><p class="section-number">ROSTERS</p><h2>Roster size</h2></div><p>How many castaways each team can pick (1 to 10). Teams already over a smaller limit keep only their first picks for scoring.</p></div>
+        <form id="roster-size-form" class="roster-size-form"><label for="roster-size-input">Castaways per team<input id="roster-size-input" type="number" min="1" max="10" step="1" required></label><button class="button button-small" type="submit">Save roster size <span>↗</span></button><p id="roster-size-message" role="status"></p></form>
+      </section>
+      <section class="commissioner-section">
+        <div class="commissioner-section-heading"><div><p class="section-number">LEADERBOARD</p><h2>Team totals</h2></div><p>Points are scored automatically from the official tribal results. Use the adjustment for bonuses or penalties on top of that.</p></div>
         <div class="admin-table" id="admin-table"></div>
       </section>
     </section>
   </main>
-  <script type="module" src="admin.js?v=20261210-1"></script>
+  <script type="module" src="admin.js?v=20261210-2"></script>
 </body>
 </html>

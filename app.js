@@ -6,7 +6,7 @@ import {
   signInWithGoogle,
   signOut,
 } from "./firebase-data.js";
-import { contestants as players } from "./contestants.js?v=20261210-1";
+import { contestants as players } from "./contestants.js?v=20261210-2";
 import { readScoringForm, scoringInputsHtml, scoringRowsHtml } from "./scoring.js";
 
 const grid = document.querySelector("#cast-grid");
@@ -84,7 +84,7 @@ document.querySelector("#join-form").addEventListener("submit", async (event) =>
   submit.disabled = true; submit.textContent = signedInUser ? "Creating…" : "Opening Google…";
   try {
     const scoringRules = readScoringForm(event.target);
-    const result = await createLeague(document.querySelector("#league-name").value, scoringRules);
+    const result = await createLeague(document.querySelector("#league-name").value, scoringRules, { rosterSize: Number(document.querySelector("#roster-size").value) });
     window.location.href = `/league.html?code=${result.code}`;
   } catch (error) {
     message.textContent = error.message; submit.disabled = false; submit.innerHTML = "Create league <span>↗</span>";

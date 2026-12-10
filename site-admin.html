@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261210-1">
+  <link rel="stylesheet" href="styles.css?v=20261210-2">
 </head>
 <body class="dashboard-body admin-body">
   <header class="dash-nav"><a class="site-logo" href="/" aria-label="Rice Survivor home"><img src="assets/rice-survivor-logo.png" alt="Rice University Survivor"></a><a class="dash-link" href="/">← Season home</a></header>
@@ -31,16 +31,26 @@
       <p class="admin-note">This session automatically expires after one hour.</p>
 
       <section class="commissioner-section">
-        <div class="commissioner-section-heading"><div><p class="section-number">TRIBAL COUNCIL</p><h2>Record a result</h2></div><p>Submitting an existing tribal number updates that result.</p></div>
+        <div class="commissioner-section-heading"><div><p class="section-number">SEASON CONTROLS</p><h2>Picks and predictions</h2></div><p>These apply to every league at once.</p></div>
+        <div class="season-controls">
+          <div class="season-control"><strong>Rosters and winner picks</strong><p id="roster-lock-status">Loading…</p><button class="button button-small" id="toggle-roster-lock" type="button">…</button></div>
+          <form class="season-control" id="prediction-control"><strong>Weekly boot predictions</strong><p id="prediction-status">Loading…</p><label>Open for tribal<input id="open-tribal-input" type="number" min="1" max="99" required></label><button class="button button-small" type="submit">Open predictions <span>↗</span></button><button class="button button-small button-quiet" id="close-predictions" type="button">Close predictions</button></form>
+        </div>
+        <p id="season-message" class="admin-note" role="status"></p>
+      </section>
+
+      <section class="commissioner-section">
+        <div class="commissioner-section-heading"><div><p class="section-number">TRIBAL COUNCIL</p><h2>Record a result</h2></div><p>Points are scored automatically from these results in every league. Saving an existing tribal number replaces that result.</p></div>
         <form id="tribal-result-form" class="tribal-result-form">
           <label>Tribal number<input name="tribalNumber" type="number" min="1" max="99" required></label>
-          <label>Voted out<select name="votedOutId" required></select></label>
-          <label>Individual immunity winner<select name="immunityWinnerId"></select></label>
-          <label>Advantage found by<select name="advantageFinderId"></select></label>
-          <label>Sole Survivor<select name="soleSurvivorId"></select></label>
-          <label class="check-label"><input name="mergeReached" type="checkbox"> The merge was reached at this tribal</label>
+          <label>Voted out<select name="votedOutId"></select></label>
+          <label>Won firemaking<select name="firemakingWinnerId"></select></label>
+          <label>Sole Survivor (finale only)<select name="soleSurvivorId"></select></label>
+          <label class="check-label"><input name="mergeReached" type="checkbox"> This is the first tribal after the merge</label>
+          <div class="full-field result-groups" id="result-groups"></div>
           <label class="full-field">Notes<textarea name="notes" rows="3" maxlength="500" placeholder="Optional public recap"></textarea></label>
           <button class="button" type="submit">Save tribal result <span>↗</span></button>
+          <button class="button button-small button-quiet" type="reset">Clear form</button>
           <p id="tribal-message" role="status"></p>
         </form>
         <div id="tribal-results-admin" class="tribal-results-admin"></div>
@@ -52,6 +62,6 @@
       </section>
     </section>
   </main>
-  <script type="module" src="site-admin.js?v=20261210-1"></script>
+  <script type="module" src="site-admin.js?v=20261210-2"></script>
 </body>
 </html>
