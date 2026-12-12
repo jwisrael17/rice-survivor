@@ -124,8 +124,9 @@ service cloud.firestore {
                 && validRoster(request.resource.data.get("roster", []), leagueCode)
                 && validWinnerPick(request.resource.data.get("winnerPick", null))))
             && (!changed(["predictions"]) || (exists(seasonPath()) && validPredictionChange())));
-        allow delete: if commissioner(leagueCode) || siteAdmin()
-          || (signedIn() && memberId == request.auth.uid);
+        // Players can't delete their own team: leaving and re-joining would
+        // wipe a commissioner penalty. The commissioner can remove a team.
+        allow delete: if commissioner(leagueCode) || siteAdmin();
       }
     }
 

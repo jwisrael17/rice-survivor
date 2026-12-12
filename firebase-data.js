@@ -60,6 +60,9 @@ export async function signInWithGoogle() {
 }
 
 export async function requireGoogleUser() {
+  // Right after a page loads, Firebase may still be restoring the saved
+  // session. Wait for it so we don't open a second Google sign-in.
+  await auth.authStateReady();
   if (auth.currentUser) return auth.currentUser;
   return signInWithGoogle();
 }
@@ -182,6 +185,7 @@ export async function adjustMemberScore(code, memberId, delta) {
 }
 
 export async function setMemberScore(code, memberId, points) {
+  if (points === null || points === undefined || String(points).trim() === "") throw new Error("Enter an adjustment (use 0 for none).");
   const amount = Number(points);
   if (!Number.isInteger(amount) || amount < -9999 || amount > 99999) throw new Error("Enter a valid whole-number score.");
   await updateDoc(doc(db, "leagues", code, "members", memberId), { points: amount });

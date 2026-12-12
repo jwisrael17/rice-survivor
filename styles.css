@@ -76,3 +76,4 @@
   .season-controls,.result-groups{grid-template-columns:1fr}
   .result-checks{grid-template-columns:1fr 1fr}
 }
+.editing-note{margin:0;color:var(--blue);font-weight:700;font-size:12px;min-height:0}

@@ -6,7 +6,7 @@ import {
   signInWithGoogle,
   signOut,
 } from "./firebase-data.js";
-import { contestants as players } from "./contestants.js?v=20261210-2";
+import { contestants as players } from "./contestants.js?v=20261210-3";
 import { readScoringForm, scoringInputsHtml, scoringRowsHtml } from "./scoring.js";
 
 const grid = document.querySelector("#cast-grid");

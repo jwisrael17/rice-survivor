@@ -1,4 +1,4 @@
-import { contestants } from "./contestants.js?v=20261210-2";
+import { contestants } from "./contestants.js?v=20261210-3";
 import { scoringSummaryText } from "./scoring.js";
 import {
   deleteTribalResult,
@@ -27,6 +27,7 @@ let season = { rostersLocked: false, openTribal: null };
 let stopResults = null;
 let stopSeason = null;
 let dashboardLoaded = false;
+let editingId = null; // the saved result loaded with Edit, if any
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
 const contestantById = (id) => contestants.find((contestant) => contestant.id === Number(id));
@@ -45,6 +46,9 @@ $("#result-groups").innerHTML = RESULT_LIST_FIELDS.map(({ field, label }) => `
     <div class="result-checks">${contestants.map((c) => `<label><input type="checkbox" name="${field}" value="${c.id}"> ${escapeHtml(c.name)}</label>`).join("")}</div>
   </fieldset>`).join("");
 
+const resultId = (n) => `tribal-${String(Number(n)).padStart(2, "0")}`;
+// Firebase appends the HTTP status ("... [403]") to callable errors.
+const cleanError = (error) => String(error?.message || error).replace(/\s*\[\d{3}\]$/, "");
 const nextTribalNumber = () => Math.max(0, ...results.map((r) => Number(r.tribalNumber) || 0)) + 1;
 
 // Castaways who left before the tribal number in the form are greyed out.
@@ -53,7 +57,11 @@ function refreshEliminatedInForm() {
   const eliminated = eliminationMap(results);
   tribalForm.querySelectorAll(".result-checks input").forEach((input) => {
     const outAt = eliminated.get(Number(input.value));
-    input.closest("label").classList.toggle("is-out", Boolean(outAt && n && outAt < n));
+    const out = Boolean(outAt && n && outAt < n);
+    input.closest("label").classList.toggle("is-out", out);
+    // Someone who left at an earlier tribal can't be part of this one.
+    if (out) input.checked = false;
+    input.disabled = out;
   });
 }
 
@@ -153,7 +161,7 @@ pinForm.addEventListener("submit", async (event) => {
   const button = event.target.querySelector("button");
   button.disabled = true; message.textContent = "Checking PIN…";
   try { await unlockSiteAdmin($("#site-admin-pin").value); await openDashboard(); }
-  catch (error) { message.textContent = error.message; }
+  catch (error) { message.textContent = cleanError(error); }
   finally { button.disabled = false; }
 });
 
@@ -183,6 +191,8 @@ $("#result-groups").addEventListener("click", (event) => {
 });
 
 tribalForm.addEventListener("reset", () => setTimeout(() => {
+  editingId = null;
+  $("#tribal-editing-note").textContent = "";
   tribalForm.elements.tribalNumber.value = nextTribalNumber();
   refreshEliminatedInForm();
 }, 0));
@@ -205,12 +215,16 @@ tribalForm.addEventListener("submit", async (event) => {
     result[field] = [...form.querySelectorAll(`input[name="${field}"]:checked`)].map((input) => Number(input.value));
   }
   const status = $("#tribal-message");
-  const exists = results.some((item) => Number(item.tribalNumber) === Number(data.tribalNumber));
-  if (exists && !window.confirm(`Replace the saved result for tribal ${data.tribalNumber}?`)) return;
+  const targetId = resultId(data.tribalNumber);
+  const moving = editingId && editingId !== targetId;
+  const exists = results.some((item) => item.id === targetId);
+  if (moving && !window.confirm(`Move this result to tribal ${Number(data.tribalNumber)}? The old entry will be removed.${exists ? ` This also replaces the saved tribal ${Number(data.tribalNumber)}.` : ""}`)) return;
+  if (!moving && exists && editingId !== targetId && !window.confirm(`Replace the saved result for tribal ${data.tribalNumber}?`)) return;
   const button = form.querySelector("button[type='submit']");
   button.disabled = true;
   try {
     await saveTribalResult(result);
+    if (moving) await deleteTribalResult(editingId);
     status.textContent = `Tribal ${data.tribalNumber} saved. Scores in every league update automatically.`;
     if (season.openTribal === Number(data.tribalNumber)) {
       await updateSeasonState({ openTribal: null });
@@ -218,7 +232,7 @@ tribalForm.addEventListener("submit", async (event) => {
     }
     form.reset();
   } catch (error) {
-    status.textContent = /permission/i.test(error.message) ? "Your admin session has expired. Reload and enter the PIN again." : error.message;
+    status.textContent = /permission/i.test(error.message) ? "Your admin session has expired. Reload and enter the PIN again." : cleanError(error);
   } finally { button.disabled = false; }
 });
 
@@ -229,6 +243,8 @@ $("#tribal-results-admin").addEventListener("click", async (event) => {
     const raw = results.find((item) => item.id === edit.dataset.editResult);
     if (!raw) return;
     const result = normalizeTribalResult(raw);
+    editingId = raw.id;
+    $("#tribal-editing-note").textContent = `Editing tribal ${result.tribalNumber}. Change the number to move it; Clear form to start a new one.`;
     ["tribalNumber", "votedOutId", "firemakingWinnerId", "soleSurvivorId", "notes"].forEach((name) => { tribalForm.elements[name].value = result[name] ?? ""; });
     tribalForm.elements.mergeReached.checked = result.mergeReached;
     for (const { field } of RESULT_LIST_FIELDS) {
